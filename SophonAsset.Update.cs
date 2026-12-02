@@ -379,7 +379,7 @@ namespace Hi3Helper.Sophon
                 }
                 else
                 {
-                    string   cachedChunkName            = chunk.GetChunkStagingFilenameHash(this);
+                    string   cachedChunkName            = chunk.GetChunkStagingFilename();
                     string   cachedChunkPath            = Path.Combine(chunkDir, cachedChunkName);
                     string   cachedChunkFileCheckedPath = cachedChunkPath + ".verified";
                     FileInfo cachedChunkInfo            = cachedChunkPath.CreateFileInfo();
@@ -486,7 +486,7 @@ namespace Hi3Helper.Sophon
             // Selector to get the size of the downloaded chunks.
             long GetLength(SophonChunk chunk)
             {
-                string   cachedChunkName   = chunk.GetChunkStagingFilenameHash(this);
+                string   cachedChunkName   = chunk.GetChunkStagingFilename();
                 string   cachedChunkPath   = Path.Combine(chunkDir, cachedChunkName);
                 FileInfo cachedChunkInfo   = cachedChunkPath.CreateFileInfo();
                 long     chunkSizeToReturn = useCompressedSize ?

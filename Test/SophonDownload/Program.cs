@@ -98,7 +98,7 @@ namespace SophonUpdatePreload
 
                     try
                     {
-                        string chunkOutPath = Path.Combine(outputDir, "chunk_collapse");
+                        string chunkOutPath = Path.Combine(outputDir, "chunk");
                         if (!Directory.Exists(chunkOutPath))
                             Directory.CreateDirectory(chunkOutPath);
 

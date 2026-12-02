@@ -108,7 +108,7 @@ namespace SophonUpdatePreload
 
                     try
                     {
-                        string chunkOutPath = Path.Combine(outputDir, "chunk_collapse");
+                        string chunkOutPath = Path.Combine(outputDir, "chunk");
                         if (!Directory.Exists(chunkOutPath))
                             Directory.CreateDirectory(chunkOutPath);
 
@@ -247,7 +247,7 @@ namespace SophonUpdatePreload
 
             string oldDir = args[5];
             string newDir = args[6];
-            string patchesDir = Path.Combine(oldDir, "chunk_collapse");
+            string patchesDir = Path.Combine(oldDir, "ldiff");
 
             string sophonPatchUrl = args[1];
             string scatteredFilesUrl = args[2];

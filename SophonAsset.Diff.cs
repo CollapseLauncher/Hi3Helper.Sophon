@@ -98,6 +98,8 @@ namespace Hi3Helper.Sophon
 
             try
             {
+                // A staged chunk file is shared by every chunk using the same name.
+                SophonChunk[] chunksToDownload = Chunks.DistinctByChunkName();
 #if !NET6_0_OR_GREATER
                 using CancellationTokenSource actionToken = new();
                 using CancellationTokenSource linkedToken = CancellationTokenSource
@@ -113,7 +115,7 @@ namespace Hi3Helper.Sophon
                                                         Math.Max(4, Environment.ProcessorCount)
                     });
 
-                foreach (SophonChunk chunk in Chunks)
+                foreach (SophonChunk chunk in chunksToDownload)
                 {
                     if (chunk.ChunkOldOffset > -1)
                     {
@@ -131,7 +133,7 @@ namespace Hi3Helper.Sophon
                 await actionBlock.Completion.ConfigureAwait(false);
 
 #else
-                await Parallel.ForEachAsync(Chunks, parallelOptions, Impl)
+                await Parallel.ForEachAsync(chunksToDownload, parallelOptions, Impl)
                               .ConfigureAwait(false);
 #endif
             }
@@ -191,17 +193,22 @@ namespace Hi3Helper.Sophon
                                               bool                       forceVerification,
                                               CancellationToken          token)
         {
-            string   chunkNameHashed             = chunk.GetChunkStagingFilenameHash(this);
-            string   chunkFilePathHashed         = Path.Combine(chunkDirOutput, chunkNameHashed);
-            FileInfo chunkFilePathHashedFileInfo = chunkFilePathHashed.CreateFileInfo();
-            string   chunkFileCheckedPath        = chunkFilePathHashed + ".verified";
+            string   chunkFileName         = chunk.GetChunkStagingFilename();
+            string   chunkFilePath         = Path.Combine(chunkDirOutput, chunkFileName);
+            FileInfo chunkFilePathFileInfo = chunkFilePath.CreateFileInfo();
+            string   chunkFileCheckedPath  = chunkFilePath + ".verified";
 
             try
             {
                 Interlocked.Increment(ref _currentChunksDownloadPos);
                 Interlocked.Increment(ref _currentChunksDownloadQueue);
+
+                // Assets run in parallel and may share the same staged file.
+                using IDisposable stagingFileLock = await chunkFilePath
+                                                       .LockStagingFileAsync(token)
+                                                       .ConfigureAwait(false);
 #if NET6_0_OR_GREATER
-                await using FileStream fileStream = chunkFilePathHashedFileInfo
+                await using FileStream fileStream = chunkFilePathFileInfo
                     .Open(new FileStreamOptions
                     {
                         Mode       = FileMode.OpenOrCreate,
@@ -210,7 +217,7 @@ namespace Hi3Helper.Sophon
                         BufferSize = AssetSize.GetFileStreamBufferSize()
                     });
 #else
-                using FileStream fileStream = new(chunkFilePathHashedFileInfo.FullName,
+                using FileStream fileStream = new(chunkFilePathFileInfo.FullName,
                                                   FileMode.OpenOrCreate,
                                                   FileAccess.ReadWrite,
                                                   FileShare.ReadWrite,
