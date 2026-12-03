@@ -586,8 +586,7 @@ namespace Hi3Helper.Sophon
         public static void RemovePatches(this IEnumerable<SophonPatchAsset> patchAssetEnumerable,
                                          string                             patchOutputDir)
         {
-            foreach (SophonPatchAsset asset in patchAssetEnumerable
-                        .EnsureOnlyGetDedupPatchAssets())
+            foreach (SophonPatchAsset asset in patchAssetEnumerable.EnsureOnlyGetDedupPatchAssets())
             {
                 string patchFilePath = Path.Combine(patchOutputDir, asset.PatchNameSource);
 
@@ -603,6 +602,29 @@ namespace Hi3Helper.Sophon
                 catch (Exception ex)
                 {
                     DummyInstance.PushLogError($"Failed while trying to remove patch file: {patchFilePath} | {ex}");
+                }
+            }
+        }
+
+        public static void RemoveOldFiles(this IEnumerable<SophonPatchAsset> patchAssetEnumerable,
+                                          string                             gameDir)
+        {
+            foreach (SophonPatchAsset asset in
+                     patchAssetEnumerable.Where(x => x is { PatchMethod: SophonPatchMethod.Remove, OriginalFilePath: not null }))
+            {
+                string oldFilePath = Path.Combine(gameDir, asset.OriginalFilePath);
+                try
+                {
+                    FileInfo fileInfo = oldFilePath.CreateFileInfo();
+                    if (fileInfo.Exists)
+                    {
+                        fileInfo.Delete();
+                        DummyInstance.PushLogDebug($"Removed old file: {oldFilePath}");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    DummyInstance.PushLogError($"Failed while trying to remove old file: {oldFilePath} | {ex}");
                 }
             }
         }
