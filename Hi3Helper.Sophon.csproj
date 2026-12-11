@@ -47,7 +47,7 @@
 
     <!-- Cross-platform protoc path -->
     <PropertyGroup>
-        <GoogleProtobufVersion>3.36.2</GoogleProtobufVersion>
+        <GoogleProtobufVersion>3.37.0</GoogleProtobufVersion>
         <ProtoToolsRoot>$(NuGetPackageRoot)/google.protobuf.tools/$(GoogleProtobufVersion)/tools</ProtoToolsRoot>
         <ProtocPath Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(ProtoToolsRoot)/windows_x64/protoc.exe</ProtocPath>
         <ProtocPath Condition="$([MSBuild]::IsOSPlatform('Linux'))">$(ProtoToolsRoot)/linux_x64/protoc</ProtocPath>
@@ -62,7 +62,7 @@
         </PackageReference>
         <PackageReference Include="Hi3Helper.ZstdNet" Version="1.7.1" Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))" />
         <PackageReference Include="SharpHPatchZ" Version="3.1.2" />
-        <PackageReference Include="System.IO.Hashing" Version="11.0.0" />
+        <PackageReference Include="System.IO.Hashing" Version="11.0.1" />
     </ItemGroup>
 
     <Target Name="GenerateProto-SophonManifestProto" Inputs="$(ProjectDir)Protos/SophonManifestProto.proto" Outputs="$(ProjectDir)Protos/SophonManifestProto.cs" BeforeTargets="BeforeBuild">
